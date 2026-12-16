@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Add Task</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body class="auth-body">
+
+<div class="auth-card">
+
+    <h1>TaskFlow<span>.</span></h1>
+    <h2>Add New Task</h2>
+    <p>Create a task for {{ project.name }}.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Task Title</label>
+        <input
+            type="text"
+            name="title"
+            placeholder="Enter task title"
+            required
+        >
+
+        <label>Description</label>
+        <input
+            type="text"
+            name="description"
+            placeholder="Enter task description"
+        >
+
+        <label>Priority</label>
+        <select name="priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+        </select>
+
+        <label>Assign To</label>
+        <select name="assigned_to">
+            <option value="">Unassigned</option>
+
+            {% for user in users %}
+            <option value="{{ user.id }}">
+                {{ user.username }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label>Due Date</label>
+        <input type="date" name="due_date">
+
+        <button type="submit" class="primary-btn">
+            Create Task
+        </button>
+
+    </form>
+
+    <p class="auth-link">
+        <a href="/">Back to Dashboard</a>
+    </p>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,206 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Dashboard</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">TaskFlow<span>.</span></div>
+
+        <p class="menu-title">WORKSPACE</p>
+
+        <nav class="side-nav">
+            <a href="/" class="active">▦ &nbsp; Dashboard</a>
+            <a href="#projects">▣ &nbsp; My Projects</a>
+            <a href="#tasks">☑ &nbsp; My Tasks</a>
+            <a href="#projects">▤ &nbsp; Project Board</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-info">
+                <div class="avatar">{{ request.user.username|first|upper }}</div>
+                <div>
+                    <strong>{{ request.user.username }}</strong>
+                    <small>Workspace Member</small>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="logout-link">↪ &nbsp; Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="top-header">
+            <div>
+                <p class="eyebrow">OVERVIEW</p>
+                <h1>Welcome back, {{ request.user.username }}!</h1>
+                <p class="header-subtitle">Here's what's happening with your workspace today.</p>
+            </div>
+            <div class="header-profile">
+                <div class="avatar large">{{ request.user.username|first|upper }}</div>
+            </div>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card stat-purple">
+                <div class="stat-top">
+                    <span>Total Projects</span>
+                    <span class="stat-icon">▣</span>
+                </div>
+                <h2>{{ total_projects }}</h2>
+                <small>Projects in your workspace</small>
+            </div>
+
+            <div class="stat-card stat-blue">
+                <div class="stat-top">
+                    <span>Total Tasks</span>
+                    <span class="stat-icon">☑</span>
+                </div>
+                <h2>{{ total_tasks }}</h2>
+                <small>Tasks across all projects</small>
+            </div>
+
+            <div class="stat-card stat-green">
+                <div class="stat-top">
+                    <span>Completed Tasks</span>
+                    <span class="stat-icon">✓</span>
+                </div>
+                <h2>{{ completed_tasks }}</h2>
+                <small>Successfully completed</small>
+            </div>
+
+            <div class="stat-card stat-orange">
+                <div class="stat-top">
+                    <span>Pending Tasks</span>
+                    <span class="stat-icon">◷</span>
+                </div>
+                <h2>{{ pending_tasks }}</h2>
+                <small>Tasks remaining</small>
+            </div>
+        </section>
+
+        <section class="content-section" id="projects">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">YOUR WORK</p>
+                    <h2>My Projects</h2>
+                    <p class="section-subtitle">Organize and track your team's progress.</p>
+                </div>
+                <a href="{% url 'create_project' %}" class="primary-btn">+ New Project</a>
+            </div>
+
+            <div class="project-grid">
+                {% for project in projects %}
+                <article class="project-card">
+                    <div class="project-card-top">
+                        <div class="project-icon">P</div>
+                        <span class="project-label">PROJECT</span>
+                    </div>
+
+                    <h3>{{ project.name }}</h3>
+                    <p class="project-description">
+                        {{ project.description|default:"No description added yet." }}
+                    </p>
+
+                    <div class="project-meta">
+                        <span>☑ {{ project.tasks.count }} tasks</span>
+                        {% if project.due_date %}
+                        <span>◷ {{ project.due_date }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="project-actions">
+                        <a href="{% url 'project_board' project.id %}" class="primary-btn">View Board</a>
+                        <a href="{% url 'create_task' project.id %}" class="secondary-btn">+ Add Task</a>
+                    </div>
+                </article>
+                {% empty %}
+                <div class="empty-state">
+                    <div class="empty-icon">▣</div>
+                    <h3>No projects yet</h3>
+                    <p>Create your first project to get started.</p>
+                    <a href="{% url 'create_project' %}" class="primary-btn">+ Create Project</a>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="content-section tasks-section" id="tasks">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">TASK MANAGEMENT</p>
+                    <h2>Recent Tasks</h2>
+                    <p class="section-subtitle">Review tasks and communicate with your team.</p>
+                </div>
+            </div>
+
+            {% for project in projects %}
+                {% for task in project.tasks.all %}
+                <article class="task-card">
+                    <div class="task-row">
+                        <div>
+                            <h3>{{ task.title }}</h3>
+                            <small>{{ project.name }}</small>
+                        </div>
+
+                        <form method="POST" action="{% url 'update_task_status' task.id %}" class="status-form">
+                            {% csrf_token %}
+                            <select name="status">
+                                <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>To Do</option>
+                                <option value="progress" {% if task.status == 'progress' %}selected{% endif %}>In Progress</option>
+                                <option value="review" {% if task.status == 'review' %}selected{% endif %}>Review</option>
+                                <option value="completed" {% if task.status == 'completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                            <button type="submit" class="update-btn">Update</button>
+                        </form>
+                    </div>
+
+                    <div class="comments-area">
+                        <h4>Discussion</h4>
+
+                        {% for comment in task.comments.all %}
+                        <p class="comment">
+                            <strong>{{ comment.user.username }}</strong>
+                            <span>{{ comment.content }}</span>
+                        </p>
+                        {% empty %}
+                        <p class="muted-text">No comments yet.</p>
+                        {% endfor %}
+
+                        <form method="POST" action="{% url 'add_comment' task.id %}" class="comment-form">
+                            {% csrf_token %}
+                            <input type="text" name="content" placeholder="Write a comment..." required>
+                            <button type="submit" class="update-btn">Send</button>
+                        </form>
+                    </div>
+                </article>
+                {% empty %}
+                <p class="muted-text">No tasks in this project yet.</p>
+                {% endfor %}
+            {% empty %}
+            <div class="empty-state">
+                <h3>No tasks available</h3>
+                <p>Create a project and add tasks to see them here.</p>
+            </div>
+            {% endfor %}
+        </section>
+
+        <footer class="page-footer">
+            TaskFlow · Project Management Workspace
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

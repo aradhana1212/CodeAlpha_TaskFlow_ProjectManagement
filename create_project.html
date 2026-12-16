@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Create Project</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-card">
+    <h1>TaskFlow<span>.</span></h1>
+    <h2>Create New Project</h2>
+    <p>Start a new project and add your team members.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Project Name</label>
+        <input type="text" name="name"
+               placeholder="Enter project name" required>
+
+        <label>Description</label>
+        <input type="text" name="description"
+               placeholder="Enter project description">
+
+        <label>Due Date</label>
+        <input type="date" name="due_date">
+
+        <label>Choose Team Members</label>
+
+        <div style="margin: 12px 0 20px;">
+            {% for user in users %}
+                <label style="display:block; margin:10px 0;">
+                    <input type="checkbox"
+                           name="members"
+                           value="{{ user.id }}"
+                           style="width:auto;">
+                    {{ user.username }}
+                </label>
+            {% empty %}
+                <p>No other registered users available.</p>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="primary-btn">
+            Create Project
+        </button>
+    </form>
+
+    <p class="auth-link">
+        <a href="/">Back to Dashboard</a>
+    </p>
+</div>
+
+</body>
+</html>
